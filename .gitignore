@@ -1,0 +1,15 @@
+# Build artifacts
+/server
+*.exe
+*.test
+*.out
+
+# Runtime data — the CSV store is generated when the server runs, not source
+/data/
+
+# Claude Code local tooling/session config
+.claude/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
