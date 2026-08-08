@@ -1,0 +1,14 @@
+<mat-toolbar class="generic-table-toolbar">
+  <span class="generic-table-toolbar__title">{{ title() }}</span>
+  <span class="generic-table-toolbar__spacer"></span>
+
+  <button mat-icon-button (click)="onAdd()" aria-label="Add">
+    <mat-icon>add</mat-icon>
+  </button>
+  <button mat-icon-button [disabled]="!canUpdate()" (click)="onUpdate()" aria-label="Update">
+    <mat-icon [class.disabled-icon]="!canUpdate()">edit</mat-icon>
+  </button>
+  <button mat-icon-button [disabled]="!canDelete()" (click)="onDelete()" aria-label="Delete">
+    <mat-icon [class.disabled-icon]="!canDelete()">delete</mat-icon>
+  </button>
+</mat-toolbar>

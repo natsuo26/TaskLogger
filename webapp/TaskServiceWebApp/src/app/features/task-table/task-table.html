@@ -1,0 +1,20 @@
+<div class="container">
+  <div class="task-table-wrapper">
+    <app-generic-table-toolbar
+      title="Tasks"
+      [selectedRows]="selectedTasks()"
+      (add)="onAdd()"
+      (update)="onUpdate($event)"
+      (delete)="onDelete($event)"
+    />
+
+    <div class="task-table__body">
+      <app-generic-table
+        [data]="tasks()"
+        [columns]="columns"
+        [rowId]="rowId"
+        (selectionChange)="onSelectionChange($event)"
+      />
+    </div>
+  </div>
+</div>
