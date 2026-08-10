@@ -1,0 +1,13 @@
+<div class="nav-bar-container">
+  <h1 class="nav-bar-title">
+    {{ title() }}
+  </h1>
+  <span class="nav-bar-spacer"></span>
+  <button
+    mat-icon-button
+    (click)="theme.toggle()"
+    [attr.aria-label]="theme.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+  >
+    <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+</div>

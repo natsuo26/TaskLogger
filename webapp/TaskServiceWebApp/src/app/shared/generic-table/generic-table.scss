@@ -1,0 +1,45 @@
+.generic-table-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+table {
+  background-color: var(--bg) !important;
+  user-select: none;
+}
+
+.generic-table-header-table {
+  flex: 0 0 auto;
+}
+
+.generic-table-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.generic-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.mat-column-select {
+  width: 56px;
+}
+
+tr[mat-row] {
+  cursor: pointer;
+}
+
+.selected-row {
+  background-color: var(--select-color);
+}
+
+.table-rows:hover {
+  background-color: var(--hover-color) !important;
+}
+
+.table-rows.selected-row:hover {
+  background-color: var(--select-hover-color) !important;
+}

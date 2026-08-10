@@ -1,0 +1,24 @@
+.nav-bar-container {
+  display: flex;
+  align-items: center;
+  flex: grow 1;
+  background-color: var(--primary);
+  color: var(--bg-dark) !important;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 16px;
+  z-index: 5;
+  height: 56px;
+
+  .mat-mdc-icon-button {
+    --mat-icon-button-icon-color: var(--bg-dark) !important;
+  }
+
+  .nav-bar-title {
+    align-items: start;
+    justify-self: center;
+  }
+  .nav-bar-spacer {
+    flex: 1 1 auto;
+  }
+}
