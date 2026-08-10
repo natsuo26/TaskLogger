@@ -1,25 +1,14 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, inject, computed, signal } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 
+import { TaskApiService } from '../../core/task-api.service';
 import { ColumnDef, GenericTable } from '../../shared/generic-table/generic-table';
 import {
   DateRangeFilter,
   GenericTableToolbar,
 } from '../../shared/generic-table-toolbar/generic-table-toolbar';
-import { MOCK_TASKS } from './mock-tasks';
+import { TaskFormDialog, TaskFormDialogData } from './task-form-dialog/task-form-dialog';
 import { Task } from './task';
-
-let nextId = MOCK_TASKS.length + 1;
-
-function mockTask(): Task {
-  const issueId = `TASK-${nextId++}`;
-  return {
-    issueId,
-    issueType: 'Action',
-    title: 'New task',
-    status: 'inWork',
-    dateOfLogCreation: new Date().toISOString(),
-  };
-}
 
 @Component({
   selector: 'app-task-table',
@@ -28,7 +17,10 @@ function mockTask(): Task {
   styleUrl: './task-table.scss',
 })
 export class TaskTable {
-  tasks = signal<Task[]>(MOCK_TASKS);
+  private readonly taskApi = inject(TaskApiService);
+  private readonly dialog = inject(MatDialog);
+
+  tasks = signal<Task[]>([]);
 
   selectedTasks = signal<Task[]>([]);
 
@@ -89,6 +81,15 @@ export class TaskTable {
 
   rowId = (task: Task) => task.issueId;
 
+  constructor() {
+    this.taskApi.listTasks().subscribe({
+      next: (tasks) => this.tasks.set(tasks),
+      error: (err) => {
+        console.error('Failed to load tasks from backend.', err);
+      },
+    });
+  }
+
   onSelectionChange(rows: Task[]): void {
     this.selectedTasks.set(rows);
   }
@@ -106,13 +107,29 @@ export class TaskTable {
   }
 
   onAdd(): void {
-    this.tasks.update((list) => [...list, mockTask()]);
+    const ref = this.dialog.open<TaskFormDialog, TaskFormDialogData, Task | undefined>(
+      TaskFormDialog,
+      { data: { mode: 'create' } },
+    );
+    ref.afterClosed().subscribe((task) => {
+      if (task) {
+        this.tasks.update((list) => [task, ...list]);
+      }
+    });
   }
 
   onUpdate([task]: Task[]): void {
-    this.tasks.update((list) =>
-      list.map((t) => (t.issueId === task.issueId ? { ...t, title: `${t.title} (updated)` } : t)),
+    const ref = this.dialog.open<TaskFormDialog, TaskFormDialogData, Task | undefined>(
+      TaskFormDialog,
+      { data: { mode: 'edit', task } },
     );
+    ref.afterClosed().subscribe((updated) => {
+      if (updated) {
+        this.tasks.update((list) =>
+          list.map((t) => (t.issueId === updated.issueId ? updated : t)),
+        );
+      }
+    });
   }
 
   onDelete(rows: Task[]): void {

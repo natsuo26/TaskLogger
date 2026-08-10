@@ -1,0 +1,66 @@
+<h2 mat-dialog-title>{{ data.mode === 'create' ? 'New Task' : 'Edit Task' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content class="task-form-dialog__content">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Issue ID</mat-label>
+      <input matInput formControlName="issueId" placeholder="TASK-123" />
+      @if (form.controls.issueId.hasError('required') && form.controls.issueId.touched) {
+        <mat-error>Issue ID is required</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" placeholder="Short summary" />
+      @if (form.controls.title.hasError('required') && form.controls.title.touched) {
+        <mat-error>Title is required</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Issue type</mat-label>
+      <mat-select formControlName="issueType">
+        @for (type of issueTypes; track type) {
+          <mat-option [value]="type">{{ type }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (data.mode === 'edit') {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Status</mat-label>
+        <mat-select formControlName="status">
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Add PR link</mat-label>
+        <input matInput formControlName="prLink" placeholder="https://github.com/..." />
+      </mat-form-field>
+
+      @if (data.task?.prLinks?.length) {
+        <div class="task-form-dialog__pr-links">
+          <span class="task-form-dialog__pr-links-label">Existing PR links</span>
+          @for (link of data.task?.prLinks; track link) {
+            <a [href]="link" target="_blank" rel="noopener">{{ link }}</a>
+          }
+        </div>
+      }
+    }
+
+    @if (errorMessage()) {
+      <p class="task-form-dialog__error">{{ errorMessage() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="saving()" (click)="cancel()">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : data.mode === 'create' ? 'Create' : 'Save' }}
+    </button>
+  </mat-dialog-actions>
+</form>

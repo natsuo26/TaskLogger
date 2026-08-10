@@ -19,7 +19,7 @@ import (
 
 func main() {
 	dataPath := flag.String("data", "data/tasks.csv", "path to CSV data file")
-	addr := flag.String("addr", ":8080", "HTTP listen address")
+	addr := flag.String("addr", ":48173", "HTTP listen address")
 	flag.Parse()
 
 	// Wiring is strictly bottom-up: store -> service -> handlers -> mux ->
@@ -43,7 +43,7 @@ func main() {
 	// against even in a learning project.
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           mux,
+		Handler:           httpapi.CORS(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
