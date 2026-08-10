@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { MatSortModule, Sort } from '@angular/material/sort';
 
 export interface GenericTableCellContext<T> {
   $implicit: T;
@@ -19,7 +20,7 @@ export interface ColumnDef<T> {
 
 @Component({
   selector: 'app-generic-table',
-  imports: [CommonModule, MatTableModule, MatCheckboxModule, ScrollingModule],
+  imports: [CommonModule, MatTableModule, MatCheckboxModule, ScrollingModule, MatSortModule],
   templateUrl: './generic-table.html',
   styleUrl: './generic-table.scss',
 })
@@ -49,6 +50,30 @@ export class GenericTable<T> {
 
   trackByFn = (_index: number, row: T) => this.idOf(row);
 
+  private sortState = signal<Sort>({ active: '', direction: '' });
+
+  sortedData = computed(() => {
+    const rows = this.data();
+    const { active, direction } = this.sortState();
+    if (!active || !direction) {
+      return rows;
+    }
+    const key = active as keyof T;
+    const isAsc = direction === 'asc';
+    return [...rows].sort((a, b) => this.compare(a[key], b[key], isAsc));
+  });
+
+  onSortChange(sort: Sort): void {
+    this.sortState.set(sort);
+  }
+
+  private compare(a: T[keyof T], b: T[keyof T], isAsc: boolean): number {
+    if (a == null && b == null) return 0;
+    if (a == null) return isAsc ? -1 : 1;
+    if (b == null) return isAsc ? 1 : -1;
+    return (a < b ? -1 : a > b ? 1 : 0) * (isAsc ? 1 : -1);
+  }
+
   isSelected(row: T): boolean {
     return this.selectedIds().has(this.idOf(row));
   }
@@ -69,7 +94,9 @@ export class GenericTable<T> {
   }
 
   toggleAll(): void {
-    this.selectedIds.set(this.isAllSelected() ? new Set() : new Set(this.data().map((row) => this.idOf(row))));
+    this.selectedIds.set(
+      this.isAllSelected() ? new Set() : new Set(this.data().map((row) => this.idOf(row))),
+    );
     this.selectionChange.emit(this.selectedRows());
   }
 

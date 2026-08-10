@@ -7,6 +7,7 @@
 
 table {
   background-color: var(--bg) !important;
+  user-select: none;
 }
 
 .generic-table-header-table {

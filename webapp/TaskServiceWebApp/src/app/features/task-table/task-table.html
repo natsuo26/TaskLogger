@@ -3,14 +3,18 @@
     <app-generic-table-toolbar
       title="Tasks"
       [selectedRows]="selectedTasks()"
+      [columns]="columns"
       (add)="onAdd()"
       (update)="onUpdate($event)"
       (delete)="onDelete($event)"
+      (searchChange)="onSearchChange($event)"
+      (dateRangeChange)="onDateRangeChange($event)"
+      (columnFiltersChange)="onColumnFiltersChange($event)"
     />
 
     <div class="task-table__body">
       <app-generic-table
-        [data]="tasks()"
+        [data]="filteredTasks()"
         [columns]="columns"
         [rowId]="rowId"
         (selectionChange)="onSelectionChange($event)"

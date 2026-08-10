@@ -1,6 +1,114 @@
 <mat-toolbar class="generic-table-toolbar">
   <span class="generic-table-toolbar__title">{{ title() }}</span>
+
   <span class="generic-table-toolbar__spacer"></span>
+
+  <div class="generic-table-toolbar__search">
+    <mat-icon>search</mat-icon>
+    <input
+      type="text"
+      placeholder="Search"
+      [ngModel]="searchTerm()"
+      (ngModelChange)="onSearchInput($event)"
+      aria-label="Search"
+    />
+    @if (searchTerm()) {
+      <button mat-icon-button aria-label="Clear search" (click)="clearSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </div>
+
+  <button
+    mat-icon-button
+    cdkOverlayOrigin
+    #filterOrigin="cdkOverlayOrigin"
+    (click)="toggleFilterPanel()"
+    aria-label="Filter"
+    class="generic-table-toolbar__filter-trigger"
+    [class.generic-table-toolbar__filter-trigger--open]="filterOpen() && !filterClosing()"
+    [matBadge]="hasActiveFilters() ? '•' : undefined"
+    matBadgeSize="small"
+    matBadgeColor="accent"
+  >
+    <mat-icon>filter_list</mat-icon>
+  </button>
+
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="filterOrigin"
+    [cdkConnectedOverlayOpen]="filterOpen()"
+    [cdkConnectedOverlayHasBackdrop]="true"
+    cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+    (backdropClick)="closeFilterPanel()"
+    (detach)="closeFilterPanel()"
+  >
+    <div
+      class="generic-table-toolbar__filter-panel"
+      [class.generic-table-toolbar__filter-panel--closing]="filterClosing()"
+    >
+      <span class="generic-table-toolbar__filter-panel-title">Filters</span>
+
+      @if (columns().length) {
+        <div class="generic-table-toolbar__filter-section">
+          <span class="generic-table-toolbar__filter-section-label">Search by column</span>
+          <div class="generic-table-toolbar__filter-column-grid">
+            @for (col of columns(); track col.key) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ col.header }}</mat-label>
+                <input
+                  matInput
+                  [ngModel]="columnFilters()[col.key] ?? ''"
+                  (ngModelChange)="onColumnFilterInput(col.key, $event)"
+                />
+              </mat-form-field>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="generic-table-toolbar__filter-section">
+        <span class="generic-table-toolbar__filter-section-label">Date range</span>
+      </div>
+
+      <div class="generic-table-toolbar__filter-row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>From date</mat-label>
+          <input matInput [matDatepicker]="fromDatePicker" [(ngModel)]="fromDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #fromDatePicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>From time</mat-label>
+          <input matInput [matTimepicker]="fromTimePicker" [(ngModel)]="fromTime" />
+          <mat-timepicker-toggle matIconSuffix [for]="fromTimePicker"></mat-timepicker-toggle>
+          <mat-timepicker #fromTimePicker></mat-timepicker>
+        </mat-form-field>
+      </div>
+
+      <div class="generic-table-toolbar__filter-row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>To date</mat-label>
+          <input matInput [matDatepicker]="toDatePicker" [(ngModel)]="toDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="toDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #toDatePicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>To time</mat-label>
+          <input matInput [matTimepicker]="toTimePicker" [(ngModel)]="toTime" />
+          <mat-timepicker-toggle matIconSuffix [for]="toTimePicker"></mat-timepicker-toggle>
+          <mat-timepicker #toTimePicker></mat-timepicker>
+        </mat-form-field>
+      </div>
+
+      <div class="generic-table-toolbar__filter-actions">
+        <button mat-button (click)="clearFilters()">Clear</button>
+        <button mat-flat-button color="primary" (click)="applyFilters()">Apply</button>
+      </div>
+    </div>
+  </ng-template>
 
   <button mat-icon-button (click)="onAdd()" aria-label="Add">
     <mat-icon>add</mat-icon>

@@ -1,7 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 
 import { ColumnDef, GenericTable } from '../../shared/generic-table/generic-table';
-import { GenericTableToolbar } from '../../shared/generic-table-toolbar/generic-table-toolbar';
+import {
+  DateRangeFilter,
+  GenericTableToolbar,
+} from '../../shared/generic-table-toolbar/generic-table-toolbar';
 import { MOCK_TASKS } from './mock-tasks';
 import { Task } from './task';
 
@@ -29,6 +32,49 @@ export class TaskTable {
 
   selectedTasks = signal<Task[]>([]);
 
+  searchTerm = signal('');
+  dateRange = signal<DateRangeFilter>({ from: null, to: null });
+  columnFilters = signal<Record<string, string>>({});
+
+  filteredTasks = computed(() => {
+    let rows = this.tasks();
+
+    const term = this.searchTerm().trim().toLowerCase();
+    if (term) {
+      rows = rows.filter((task) =>
+        [task.issueId, task.issueType, task.title, task.status].some((value) =>
+          value.toLowerCase().includes(term),
+        ),
+      );
+    }
+
+    const activeColumnFilters = Object.entries(this.columnFilters()).filter(
+      ([, value]) => value.trim() !== '',
+    );
+    if (activeColumnFilters.length) {
+      rows = rows.filter((task) =>
+        activeColumnFilters.every(([key, value]) => {
+          const col = this.columns.find((c) => c.key === key);
+          const raw = task[key as keyof Task];
+          const text = col?.formatter ? col.formatter(raw as never, task) : String(raw ?? '');
+          return text.toLowerCase().includes(value.trim().toLowerCase());
+        }),
+      );
+    }
+
+    const { from, to } = this.dateRange();
+    if (from || to) {
+      rows = rows.filter((task) => {
+        const created = new Date(task.dateOfLogCreation).getTime();
+        if (from && created < from.getTime()) return false;
+        if (to && created > to.getTime()) return false;
+        return true;
+      });
+    }
+
+    return rows;
+  });
+
   columns: ColumnDef<Task>[] = [
     { key: 'issueId', header: 'ID' },
     { key: 'issueType', header: 'Type' },
@@ -45,6 +91,18 @@ export class TaskTable {
 
   onSelectionChange(rows: Task[]): void {
     this.selectedTasks.set(rows);
+  }
+
+  onSearchChange(term: string): void {
+    this.searchTerm.set(term);
+  }
+
+  onDateRangeChange(range: DateRangeFilter): void {
+    this.dateRange.set(range);
+  }
+
+  onColumnFiltersChange(filters: Record<string, string>): void {
+    this.columnFilters.set(filters);
   }
 
   onAdd(): void {
